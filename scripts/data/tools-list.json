@@ -1697,7 +1697,7 @@
             "newAccountLimit": {
               "anyOf": [
                 {
-                  "description": "The new-account daily limit as it stands today (``credit_tracker.Balance``).",
+                  "description": "The new-account daily limit as it stands today.",
                   "properties": {
                     "dailyCredits": {
                       "description": "The most credits the organisation may spend a UTC day while the limit runs.",
@@ -1728,7 +1728,6 @@
                     "resetsAt",
                     "endsAt"
                   ],
-                  "title": "NewAccountDailyLimit",
                   "type": "object"
                 },
                 {

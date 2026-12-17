@@ -48,13 +48,13 @@ Personal aggregate access (a verified personal email, through Claude or ChatGPT)
 
 Dollar prices are paid in credits, at the purchase value of your paid credits. Free credits cannot pay dollar prices. The [tool reference](tools.md) lists the price of every tool and dataset, as the server states it.
 
-**Free.** `describe`, `resolve`, `estimate`, `usage`, `help`, `get_operation`, export status checks and saved-search management are free. Counts are free, except a count filtered on a salary, layoff or ticker measure, which costs one group's price. Empty results and server errors cost nothing.
+**Free.** `describe`, `resolve`, `estimate`, `usage`, `help`, `get_operation`, export status checks and saved-search management are free. Counts are free, except a count filtered on a salary, layoff or ticker measure, which costs one group's price. A refusal charges nothing, and a failed export or failed background run costs nothing.
 
-**Repeats.** The same call made again within 24 hours, from any key of your organisation, returns its first answer free. To read the newest data instead, send the call with a new `idempotency_key`. It then runs and is charged as a new call.
+**Retries.** The paid organisation tools and `create_export` take an optional `idempotency_key` (a retry key; the [tool reference](tools.md) shows which). The same key with the same arguments within 24 hours returns the stored result free. A new key reads the latest data release and is charged as a new call. The same key with different arguments is refused (`idempotency_key_reused`). `get_operation` also returns a call's stored result free for 24 hours after it completes. The personal tools take no `idempotency_key`.
 
 ## Big calls ask first
 
-A call that may cost more than 2,000 credits is refused with `confirmation_required`. The refusal states the most it can cost. Nothing is charged. Ask your assistant to repeat it with `confirm=true` to accept that bound. A confirmed call never charges more than the bound it showed.
+A call that may cost more than 2,000 credits is refused with `confirmation_required`. The refusal says how much the call costs up to, and that nothing was charged. Review that figure, then ask your assistant to repeat the call with `confirm=true` to allow it.
 
 ## Seeing your credits
 
@@ -101,7 +101,7 @@ Each key runs one heavy job-postings read at a time on these plans.
 
 ## How refusals read
 
-A refusal is an ordinary tool result with an `error` object. Nothing is charged. It holds:
+A refusal arrives as a tool result marked as an error, inside a normal MCP response (HTTP 200), with an `error` object. Nothing is charged. It holds:
 
 - `code`: a short name such as `rate_limit_exceeded` or `insufficient_credits`
 - `message`: what happened, in plain words

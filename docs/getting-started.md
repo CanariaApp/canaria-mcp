@@ -18,7 +18,7 @@ There are two kinds of access.
 | | Personal aggregate access | Organisation access |
 |---|---|---|
 | Who | Anyone with a verified personal email address | Anyone with a Canaria organisation and API key |
-| How you connect | Claude or ChatGPT sign-in | Claude or ChatGPT sign-in, or an API key in any client |
+| How you connect | Claude or ChatGPT sign-in only ([why](#where-personal-access-is-offered)) | OAuth sign-in in any client that supports it, or an API key in any client |
 | Credits | 1,000 a month, just for you | Your organisation's plan: Free with a work email (1,000 a month) or a paid plan |
 | Tools | Counts, grouped counts, hiring series and `usage` | Every tool your organisation's licence includes |
 | Individual records, file exports, REST API | No | Yes, depending on plan |
@@ -43,7 +43,16 @@ What you get:
 - These tools: `count`, `aggregate`, `company_hiring_series`, `sector_series`, `soc_state_series`, `compare_companies` and `usage`.
 - Grouped counts can use country, state, occupation (SOC) and industry sector dimensions for jobs, companies and places.
 
-One allowance per person. It does not include individual records, file exports or the REST API. For those, use an organisation API key. See [plans](https://decanaria.com/api/pricing).
+One allowance per person. It does not include individual records, file exports or the REST API. For those, use an organisation API key, which needs a verified work email on the Free plan or a paid plan. See [plans](https://decanaria.com/api/pricing).
+
+### Where personal access is offered
+
+The Canaria sign-in page shows **Personal aggregate access** only when all of these hold:
+
+- the connection is being added in Claude (web, desktop and mobile connectors) or in ChatGPT, and
+- you signed in with a verified personal email address.
+
+Every other OAuth client, including Claude Code, Cursor, VS Code and any other MCP client, is offered only your organisation's API keys. With a personal email and no organisation, there is no key to pick, so these clients cannot connect. Connect from Claude or ChatGPT instead. To use these clients, you need an organisation API key: on the Free plan that needs a verified work email, so with only a personal email you need an organisation on a paid plan ([plans](https://decanaria.com/api/pricing)). Then use the key through sign-in or in the `X-API-Key` header.
 
 ## Claude (web, desktop and mobile)
 
@@ -61,11 +70,12 @@ Claude's own guide: [custom connectors with remote MCP](https://support.claude.c
 
 ## ChatGPT
 
-1. In ChatGPT, add a custom MCP connector with the server URL `https://api.decanaria.com/mcp` and OAuth sign-in.
-2. Sign in to Canaria in the browser window that opens.
-3. Choose **Personal aggregate access** (personal email), or pick one of your organisation's API keys. Choose **Allow**.
+1. In ChatGPT, open [Plugins](https://chatgpt.com/plugins), select the plus button, then **Add custom MCP server**.
+2. Enter a name (Canaria) and a short description. Under **Connection**, enter the server URL `https://api.decanaria.com/mcp`, and choose OAuth for authentication.
+3. Sign in to Canaria in the browser window that opens.
+4. Choose **Personal aggregate access** (personal email), or pick one of your organisation's API keys. Choose **Allow**.
 
-The personal allowance is one per person, whether you connect from Claude, ChatGPT or both. Workspace policies in ChatGPT decide who may add connectors. For the current menu steps, see [OpenAI's connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+The personal allowance is one per person, whether you connect from Claude, ChatGPT or both. Account and workspace policies in ChatGPT decide who may add custom MCP servers. Menu names in ChatGPT change from time to time; for the current steps, see OpenAI's guide [Connect and test your plugin: Add the MCP server](https://developers.openai.com/plugins/deploy/connect-chatgpt#add-the-mcp-server).
 
 ## Claude Code
 
@@ -76,7 +86,7 @@ claude mcp add --transport http canaria https://api.decanaria.com/mcp --header "
 claude mcp get canaria
 ```
 
-Or add it without a key and sign in through the browser: run the same command without `--header`, then open `/mcp` in Claude Code and choose to authenticate Canaria. During sign-in, pick one of your organisation's API keys.
+Or add it without a key and sign in through the browser: run the same command without `--header`, then open `/mcp` in Claude Code and choose to authenticate Canaria. During sign-in, pick one of your organisation's API keys. Claude Code is not offered personal access ([why](#where-personal-access-is-offered)).
 
 See the [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp).
 
@@ -151,7 +161,7 @@ See the [Claude API MCP connector reference](https://platform.claude.com/docs/en
 
 - URL: `https://api.decanaria.com/mcp`
 - Transport: Streamable HTTP
-- Auth: `X-API-Key: cn_...` or `Authorization: Bearer cn_...`, or OAuth 2.1 with PKCE (the server publishes its OAuth metadata)
+- Auth: `X-API-Key: cn_...` or `Authorization: Bearer cn_...`, or OAuth 2.1 with PKCE (the server publishes its OAuth metadata). OAuth sign-in from these clients offers your organisation's API keys only, not personal access ([why](#where-personal-access-is-offered)).
 
 ## Keep your key safe
 
@@ -161,7 +171,7 @@ See the [Claude API MCP connector reference](https://platform.claude.com/docs/en
 
 ## After you connect
 
-Ask your assistant to call `usage` first. It shows your credits and what your access includes. Then ask a question. Good first questions:
+Ask your assistant to call `usage` first. It shows your credits for the month. With organisation access it also lists your products and your key's data scope; personal access has the seven tools listed [above](#personal-email-accounts). Then ask a question. Good first questions:
 
 - "How has Home Depot's monthly hiring in the US changed over the past year?"
 - "How many software developer job postings are there in each state?"
@@ -173,7 +183,7 @@ If a tool you expect is missing, your access may not include it, or the current 
 
 - Every answer states its own cost: `creditsUsed` (0 when free) and, where known, `creditsRemaining`.
 - `usage` shows your credits for the month. For organisations it splits plan credits and prepaid (wallet) credits. For personal access it shows the monthly allowance used and left.
-- Before a call that may cost more than 2,000 credits, the server stops and asks for confirmation. Nothing is charged until you confirm.
+- A call that may cost more than 2,000 credits is refused with `confirmation_required` until you confirm it. The refusal charges nothing.
 - Free tools (`describe`, `resolve`, `estimate`, `usage`, `help` and most counts) never use credits.
 
 More in [Credits and limits](credits-and-limits.md).

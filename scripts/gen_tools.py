@@ -41,6 +41,16 @@ PRICE_SENTENCE = re.compile(
 )
 SENTENCE_END = re.compile(r"(?<!e\.g\.)(?<!i\.e\.)(?<=[.!?])\s+")
 BANNED = ("\u2014",)  # em dash
+#: Code identifiers that must never reach this public repository, in the input dump or the
+#: generated page. The server's text is customer facing, but a schema description or a model
+#: title can still carry a module or class name. Only generic code shapes are listed here.
+CODE_IDENTIFIER = re.compile(
+    r"\b[a-z]+(_[a-z]+)+\.[A-Z][A-Za-z]+\b|\bapp\.[a-z_]+\.|(?<!gen_tools)\.py\b|\(#\d+\)"
+)
+#: The per-minute allowance the server states for the dump's connection, if it states one.
+UNITS = re.compile(r"this plan gives each key (\d[\d,]*) units a minute")
+#: A JSON Schema "title" that is a code class name (two or more joined capitalised words).
+CLASS_TITLE = re.compile(r'"title":\s*"([A-Z][a-z0-9]+){2,}"')
 
 
 def load_tools(path: Path) -> tuple[list[dict], list[dict]]:
@@ -55,8 +65,19 @@ def load_tools(path: Path) -> tuple[list[dict], list[dict]]:
 
 
 def cell(text: str) -> str:
-    """Text safe for one Markdown table cell."""
-    return str(text).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ").strip()
+    """Text safe for one Markdown table cell.
+
+    GFM splits a row into cells first, reading backslashes in pairs: a pipe stays in the cell
+    only when an odd number of backslashes stands before it. It then drops one backslash
+    before each pipe, even inside a code span. So a pipe after an even run (none included)
+    gets one backslash and shows exactly as typed; a pipe after an odd run gets two and shows
+    one backslash more, which keeps the row intact. Other backslashes are left alone, because
+    a code span shows them as typed."""
+    def protect(match: re.Match) -> str:
+        run = match.group(1)
+        return run + ("\\" if len(run) % 2 == 0 else "\\\\") + "|"
+
+    return re.sub(r"(\\*)\|", protect, str(text)).replace("\n", " ").strip()
 
 
 def code(text: str) -> str:
@@ -81,12 +102,16 @@ def type_of(schema: dict) -> str:
             kind = type_of(option)
             if kind not in kinds:
                 kinds.append(kind)
-        return " or ".join(kinds)
+        # "array of A, or B": B is an alternative to the array, not something it may contain.
+        return ", or ".join(kinds)
     if "$ref" in schema:
         return "filter group" if schema["$ref"].endswith("/group") else "filter condition"
     kind = schema.get("type")
     if kind == "array":
-        return f"array of {type_of(schema.get('items', {}))}"
+        items = schema.get("items", {})
+        if "anyOf" in items:  # the array may mix its item kinds
+            return "array, each " + " or ".join(f"a {type_of(o)}" for o in items["anyOf"])
+        return f"array of {type_of(items)}"
     if kind is None and "enum" in schema:
         return "string"
     if kind is None and "const" in schema:
@@ -108,6 +133,19 @@ def literal(value) -> str:
 
 
 def allowed(schema: dict) -> str:
+    if "anyOf" in schema:
+        # Each option's own limits, once each; labelled when the options differ.
+        options = [(type_of(o), allowed(o)) for o in schema["anyOf"]]
+        texts = []
+        for _, text in options:
+            if text and text not in texts:
+                texts.append(text)
+        if len(texts) > 1 or (len(texts) == 1 and sum(1 for _, t in options if t) < len(options)):
+            texts = [f"{kind}: {text}" for kind, text in options if text]
+        parts = texts
+        if "default" in schema:
+            parts.append(f"default {code(literal(schema['default']))}")
+        return "; ".join(parts)
     parts = []
     values = enum_of(schema)
     if values is not None:
@@ -131,6 +169,12 @@ def allowed(schema: dict) -> str:
     pattern = schema.get("pattern") or (schema.get("items") or {}).get("pattern")
     if pattern:
         parts.append(f"pattern {code(pattern)}")
+    items = schema.get("items") or {}
+    lo, hi = items.get("minLength"), items.get("maxLength")
+    if lo is not None and hi is not None:
+        parts.append(f"each {lo} to {hi} characters")
+    elif hi is not None:
+        parts.append(f"each at most {hi} characters")
     return "; ".join(parts)
 
 
@@ -191,6 +235,21 @@ def render_tool(tool: dict, example: str | None, level: str) -> list[str]:
     return out
 
 
+def plan_note(org: list[dict]) -> list[str]:
+    """What the page says about the dump's plan, taken from the dump itself."""
+    units = next((m.group(1) for t in org if (m := UNITS.search(t.get("description", "")))), None)
+    lines = [
+        "The text below is what the server tells the one connection the dump was made with. Where it",
+        "says \"your\", \"this plan\" or \"this key\", it means that connection, so figures that depend",
+        "on the plan can differ on yours" + (":" if units else ". See"),
+    ]
+    if units:
+        lines += [f"the dump's `usage` text, for example, gives {units} cost units a minute, and the",
+                  "figure for each plan is under"]
+    lines.append("[Per-minute load limits](credits-and-limits.md#per-minute-load-limits).")
+    return lines
+
+
 def render(org: list[dict], personal: list[dict], examples: dict[str, str], source: str) -> str:
     personal_names = {t["name"] for t in personal}
     lines = [
@@ -201,8 +260,7 @@ def render(org: list[dict], personal: list[dict], examples: dict[str, str], sour
         f"Generated from `{source}`. The server builds its tool list for each connection, so you see only",
         "the tools, datasets and fields your access includes. Some tools appear only when the data they",
         "read is in the current release, and `submit_analysis` only when background runs are switched on.",
-        "The text below is what the server tells a paid-plan connection. Where it says \"your\" or",
-        "\"this key\", it means the connected access.",
+        *plan_note(org),
         "",
         "Every price comes from the server's own description. Your assistant reads the same text, so",
         "it can quote prices before it spends credits. See [Credits and limits](credits-and-limits.md)",
@@ -267,6 +325,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
 
+    raw = args.tools_json.read_text(encoding="utf-8")
     org, personal = load_tools(args.tools_json)
     examples = json.loads(args.examples.read_text(encoding="utf-8"))
     names = {t["name"] for t in org} | {t["name"] for t in personal}
@@ -278,6 +337,11 @@ def main(argv: list[str]) -> int:
         source = args.tools_json.name
     text = render(org, personal, examples, source)
     problems += [f"output contains banned character {c!r}" for c in BANNED if c in text]
+    for label, body in (("input", raw), ("output", text)):
+        problems += [f"{label} contains banned character {c!r}" for c in BANNED if label == "input" and c in body]
+        problems += [f"{label} contains a code identifier {m.group(0)!r}" for m in CODE_IDENTIFIER.finditer(body)]
+        problems += [f"{label} contains a code class name as a title: {m.group(0)}"
+                     for m in CLASS_TITLE.finditer(body)]
     if problems:
         for problem in problems:
             print(problem, file=sys.stderr)

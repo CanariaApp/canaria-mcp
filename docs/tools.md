@@ -5,8 +5,12 @@
 Generated from `scripts/data/tools-list.json`. The server builds its tool list for each connection, so you see only
 the tools, datasets and fields your access includes. Some tools appear only when the data they
 read is in the current release, and `submit_analysis` only when background runs are switched on.
-The text below is what the server tells a paid-plan connection. Where it says "your" or
-"this key", it means the connected access.
+The text below is what the server tells the one connection the dump was made with. Where it
+says "your", "this plan" or "this key", it means that connection, so figures that depend
+on the plan can differ on yours:
+the dump's `usage` text, for example, gives 120 cost units a minute, and the
+figure for each plan is under
+[Per-minute load limits](credits-and-limits.md#per-minute-load-limits).
 
 Every price comes from the server's own description. Your assistant reads the same text, so
 it can quote prices before it spends credits. See [Credits and limits](credits-and-limits.md)
@@ -66,7 +70,7 @@ A filter group:
 | Key | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `logic` | string | no | `and`, `or`; default `and` | Require all conditions (and) or any condition (or). |
-| `conditions` | array of filter condition or filter group | yes | at most 20 items | Filter conditions or nested groups to combine. |
+| `conditions` | array, each a filter condition or a filter group | yes | at most 20 items | Filter conditions or nested groups to combine. |
 
 ## Organisation access
 
@@ -115,7 +119,7 @@ Credit cost: Free.
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `entity` | string | yes | one of 74 names; call `describe` for the ones your access can read | Data entity to read. |
-| `filters` | array of filter condition or filter group | no |  | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
 
 Example question: "Roughly how many Walmart job postings are there, and what would listing them cost?"
 
@@ -130,7 +134,7 @@ Credit cost: Ticker tables use dollar list prices paid in credits. Free, except 
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `entity` | string | yes | one of 74 names; call `describe` for the ones your access can read | Data entity to read. |
-| `filters` | array of filter condition or filter group | no |  | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
 | `idempotency_key` | string | no | 1 to 255 characters | Optional retry key: same key and arguments within 24 hours return the stored result free; a new key reads the latest release. |
 | `confirm` | boolean | no | default `false` | Allow a call that may cost over 2,000 credits after reviewing its bound. |
 
@@ -151,7 +155,7 @@ Per row returned: companies 54 to 66 by the field groups used, company_events 40
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `entity` | string | yes | one of 74 names; call `describe` for the ones your access can read | Data entity to read. |
-| `filters` | array of filter condition or filter group | no |  | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
 | `fields` | array of string | no | 1 to 200 items | Field names to return. |
 | `preset` | string | no |  | A named field preset, mutually exclusive with fields. |
 | `sort` | array of object | no | at most 2 items | Sort rows by up to two fields, in priority order. |
@@ -180,7 +184,7 @@ Ticker tables use dollar list prices paid in credits. Per group of a credit-pric
 | `entity` | string | yes | one of 74 names; call `describe` for the ones your access can read | Data entity to read. |
 | `group_by` | array of string | yes | 1 to 5 items | Up to five fields to group the totals by. |
 | `metrics` | array of object | no | at most 10 items | Measures to compute for each group. |
-| `filters` | array of filter condition or filter group | no |  | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
 | `limit` | integer | no | default `200`; 1 to 1000 | Maximum number of groups to return. |
 | `confirm` | boolean | no | default `false` | Allow a call that may cost over 2,000 credits after reviewing its bound. |
 | `sort` | array of object | no |  | Sort groups by their returned field or measure names. |
@@ -320,7 +324,7 @@ Credit cost: Set estimate=true for a free row count and price before a paid call
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `dimension` | string | no | `occupation`, `state`, `company`; default `occupation` | Choose what to rank by posting growth. |
-| `state` | string or array of string | no |  | Two-letter US state code; occupation and state rankings also accept a list. Omit for the whole US. |
+| `state` | string, or array of string | no | pattern `^[A-Za-z]{2}$` | Two-letter US state code; occupation and state rankings also accept a list. Omit for the whole US. |
 | `soc` | array of string | no | at most 50 items; pattern `^[0-9]{2}-[0-9]{4}$` | SOC occupation codes. Required when ranking states. |
 | `industry` | string | no | pattern `^(?:[0-9]{2,6}\|31-33\|44-45\|48-49)$` | Company rankings only: a NAICS prefix of 2 to 6 digits, e.g. 23 or 236220; also 31-33, 44-45, 48-49. Omit for every industry. |
 | `end` | string | no |  | Last month, YYYY-MM; omit for the latest complete month. A later end is cut to it with a note. |
@@ -384,7 +388,7 @@ Credit cost: 22 credits per company-month row returned: a month row is charged o
 
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
-| `companies` | array of string | yes | 2 to 10 items | Canonical company names to compare. |
+| `companies` | array of string | yes | 2 to 10 items; each 1 to 300 characters | Canonical company names to compare. |
 | `country` | string | no | pattern `^[A-Za-z]{2}$` | Posting country, ISO 3166-1 alpha-2 (e.g. US, CA): the series follows this country's postings. Default US (or your key's only licensed country). |
 | `from` | string | yes | pattern `^[0-9]{4}-?[0-9]{2}` | YYYY-MM-DD or YYYY-MM |
 | `to` | string | yes | pattern `^[0-9]{4}-?[0-9]{2}` | YYYY-MM-DD or YYYY-MM |
@@ -423,7 +427,7 @@ Credit cost: From your credits: $0.36 in paid credits at each purchase's value p
 
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
-| `occupations` | array of string | yes | 1 to 5 items | Occupations whose pay to compare. |
+| `occupations` | array of string | yes | 1 to 5 items; each 1 to 200 characters | Occupations whose pay to compare. |
 | `states` | array of string | yes | 1 to 9 items; pattern `^[A-Za-z]{2}$` | US states to compare with the national benchmark. |
 | `idempotency_key` | string | no | 1 to 255 characters | Optional retry key: same key and arguments within 24 hours return the stored result free; a new key reads the latest release. |
 | `confirm` | boolean | no | default `false` | Allow a call that may cost over 2,000 credits after reviewing its bound. |
@@ -460,7 +464,7 @@ Credit cost: The search row price for every exported row. A posting export charg
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `entity` | string | yes | one of 69 names; call `describe` for the ones your access can read | Data entity to read. |
-| `filters` | array of filter condition or filter group | no |  | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
 | `fields` | array of string | no | at least 1 items | Field names to export, or one preset name. Omit for the default search fields. |
 | `format` | string | no | `parquet`, `csv`; default `parquet` | File format to deliver, Parquet or CSV. |
 | `idempotency_key` | string | no | 1 to 255 characters | Optional retry key: same key and arguments within 24 hours return the stored result free; a new key reads the latest release. |
@@ -506,7 +510,7 @@ Credit cost: Saving is free. A registered HTTPS webhook delivers new matches, ch
 
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
-| `filters` | array of filter condition or filter group | no |  | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | A list of conditions (ANDed), or a group {logic, conditions} that nests up to 3 levels. |
 | `fields` | array of string | no | at least 1 items | Job field names to save for matching postings. |
 | `sort` | array of object | no | at most 2 items | Sort matching postings by up to two fields, in priority order. |
 | `limit` | integer | no | default `100`; 1 to 10000 | Maximum number of matching postings in the saved search. |
@@ -657,7 +661,7 @@ Credit cost: Free, up to 200 per UTC day.
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
 | `entity` | string | yes | `jobs`, `companies`, `places` | Data entity to read. |
-| `filters` | array of filter condition or filter group | no |  | Filter on the selected entity's dimensions: jobs (finalCountry, finalState, socCode, naicsSector), companies (companyHeadquartersCountryISO2, companyHeadquartersState, naicsSector), places (country, state, naicsSector). Use companyID or normalizedCompanyName with eq or in where company filters are available. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | Filter on the selected entity's dimensions: jobs (finalCountry, finalState, socCode, naicsSector), companies (companyHeadquartersCountryISO2, companyHeadquartersState, naicsSector), places (country, state, naicsSector). Use companyID or normalizedCompanyName with eq or in where company filters are available. |
 
 ### `aggregate`
 
@@ -672,7 +676,7 @@ Credit cost: Each returned group costs 0.1 of one row's price for the fields use
 | `entity` | string | yes | `jobs`, `companies`, `places` | Data entity to read. |
 | `group_by` | array of string | yes | `companyHeadquartersCountryISO2`, `companyHeadquartersState`, `country`, `finalCountry`, `finalState`, `naicsSector`, `socCode`, `state`; 1 to 5 items | Group by jobs (finalCountry, finalState, socCode, naicsSector), companies (companyHeadquartersCountryISO2, companyHeadquartersState, naicsSector), places (country, state, naicsSector). Company groupings accept dimension filters. |
 | `metrics` | array of object | no | at most 1 items | Count matching records. Omit for the default count. |
-| `filters` | array of filter condition or filter group | no |  | Filter on the selected entity's dimensions: jobs (finalCountry, finalState, socCode, naicsSector), companies (companyHeadquartersCountryISO2, companyHeadquartersState, naicsSector), places (country, state, naicsSector). Use companyID or normalizedCompanyName with eq or in where company filters are available. |
+| `filters` | array of filter condition, or filter group | no | array of filter condition: at most 20 items | Filter on the selected entity's dimensions: jobs (finalCountry, finalState, socCode, naicsSector), companies (companyHeadquartersCountryISO2, companyHeadquartersState, naicsSector), places (country, state, naicsSector). Use companyID or normalizedCompanyName with eq or in where company filters are available. |
 | `limit` | integer | no | default `200`; 1 to 1000 | Maximum number of groups to return. |
 | `confirm` | boolean | no | default `false` | Allow a call that may cost over 2,000 credits. |
 
@@ -741,7 +745,7 @@ Credit cost: 22 credits per company-month row returned, from your personal credi
 
 | Argument | Type | Required | Allowed values | Description |
 |---|---|---|---|---|
-| `companies` | array of string | yes | 2 to 10 items | Canonical company names to compare. |
+| `companies` | array of string | yes | 2 to 10 items; each 1 to 300 characters | Canonical company names to compare. |
 | `country` | string | no | pattern `^[A-Za-z]{2}$` | Posting country, ISO 3166-1 alpha-2 (e.g. US, CA): the series follows this country's postings. Default US (or your key's only licensed country). |
 | `from` | string | yes | pattern `^[0-9]{4}-?[0-9]{2}` | YYYY-MM-DD or YYYY-MM |
 | `to` | string | yes | pattern `^[0-9]{4}-?[0-9]{2}` | YYYY-MM-DD or YYYY-MM |

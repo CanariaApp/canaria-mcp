@@ -31,6 +31,14 @@ To check that `docs/tools.md` is up to date without writing it:
 python3 scripts/gen_tools.py scripts/data/tools-list.json --check
 ```
 
-The script needs only Python 3 (standard library). It fails when a tool has no example question, when an example names a tool that does not exist, or when the output would contain an em dash.
+The script needs only Python 3 (standard library). It fails when a tool has no example question, when an example names a tool that does not exist, when the output would contain an em dash, or when the dump or the output contains a code identifier (for example a module or class name in a schema description). Remove such text from the dump before committing it.
 
-The tool list differs by access: each connection sees only the tools, datasets and fields its licence includes. Generate the docs from a dump made with full access, so every tool appears.
+To run the style checks (dashes, code identifiers) over every public file:
+
+```sh
+python3 scripts/check_docs.py
+```
+
+Both checks run on every pull request (`.github/workflows/docs.yml`).
+
+The tool list differs by access: each connection sees only the tools, datasets and fields its licence includes. Generate the docs from a dump made with full access, so every tool appears. Plan-dependent text in the dump (for example the per-minute units in `usage`) is the dump's own; the page's introduction quotes the figure from the dump, so nothing needs editing by hand.

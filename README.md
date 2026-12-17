@@ -27,14 +27,14 @@ This repository holds the setup guide and user documentation. It contains no ser
 
 ### ChatGPT
 
-1. Add a custom MCP connector with the server URL `https://api.decanaria.com/mcp` and OAuth sign-in.
+1. Open [Plugins](https://chatgpt.com/plugins), select the plus button, then **Add custom MCP server** with the server URL `https://api.decanaria.com/mcp` and OAuth authentication.
 2. Sign in to Canaria and choose **Personal aggregate access** or an organisation API key.
 
 Menu names in ChatGPT change from time to time. See [Getting started](docs/getting-started.md#chatgpt).
 
 ### Cursor, VS Code, Claude Code and other MCP clients
 
-Use the server URL and your Canaria API key in the `X-API-Key` header.
+Use the server URL and your Canaria API key in the `X-API-Key` header. Personal access is offered only in Claude and ChatGPT ([why](docs/getting-started.md#where-personal-access-is-offered)).
 
 Claude Code:
 
