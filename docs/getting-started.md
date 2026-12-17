@@ -27,7 +27,8 @@ There are two kinds of access.
 
 Sign up at [app.decanaria.com](https://app.decanaria.com) with your work email. A Free organisation gets 1,000 credits every UTC calendar month.
 
-- Only one organisation per company email domain gets the free credits. If a colleague already claimed them, you get an organisation with no free credits. Ask to join your colleague's organisation instead. The app can send them a join request.
+- Up to 20 organisations per company email domain each get the free credits. The 21st organisation and every later one on that domain gets no free credits. You can ask to join your domain's first organisation instead. The app can send it a join request.
+- A personal email address (for example a Gmail address) never gets organisation free credits. Personal aggregate access is separate; see [Personal email accounts](#personal-email-accounts).
 - Creating an API key on the Free plan needs a verified work email.
 - To connect in Claude or ChatGPT, you pick one of your organisation's API keys during sign-in. The connection then has exactly that key's access and credits.
 
