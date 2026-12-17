@@ -20,7 +20,7 @@ A tool that cannot answer returns a tool result marked as an error, inside a nor
 - `operationId` appears when a paid call failed unexpectedly.
 - Quote `requestId` (and `operationId`) when you contact [support@decanaria.com](mailto:support@decanaria.com).
 
-A refusal charges nothing. Because tool refusals arrive inside an HTTP 200 response, act on `code` and `retryAfterSeconds`, not on an HTTP status. Only the sign-in problems in the first table are real HTTP errors: they are answered before any tool runs, with the HTTP status shown there.
+A refusal charges nothing. Because tool refusals arrive inside an HTTP 200 response, act on `code` and `retryAfterSeconds`, not on an HTTP status. Only the sign-in problems in the first table are real HTTP errors: they are answered before any tool runs, with the HTTP status shown there. One code, `free_mail_aggregates_only`, comes both ways, as its row says.
 
 ## Connecting and signing in
 
@@ -33,11 +33,11 @@ A refusal charges nothing. Because tool refusals arrive inside an HTTP 200 respo
 | `api_key_expired` | 401 | The key has expired. | Create a new key. |
 | `ip_not_allowed` | 401 | The key only works from certain IP addresses. | Hosted connectors connect from their own network. Check the key's allowed addresses. |
 | `invalid_token` | 401 | The sign-in token is invalid, expired or meant for another server. | Disconnect and reconnect Canaria in your assistant. |
-| `free_mail_aggregates_only` | 401, 403, 503 | Personal access cannot do this, or the personal email could not be verified. | Use one of the personal tools, reconnect with your verified personal email, or connect with an organisation API key (on the Free plan this needs a verified work email; see [Getting started](getting-started.md#where-personal-access-is-offered)). |
+| `free_mail_aggregates_only` | 401, 403 or 503 when connecting; 200 (a tool result) on a tool call | When connecting: the personal email could not be verified, or the personal connection is no longer valid. On a tool call: personal access cannot do this (a tool, argument, filter or grouping outside the personal tools), or the day's 200 free exact counts are used up. | When connecting: reconnect with your verified personal email, or try again shortly after a 503. On a tool call: follow the message. Use one of the personal tools with the arguments its description lists, or wait for midnight UTC for more counts. For anything else, connect with an organisation API key (on the Free plan this needs a verified work email; see [Getting started](getting-started.md#where-personal-access-is-offered)). |
 | `auth_unavailable` | 503 | Sign-in checks are briefly unavailable. | Try again shortly. |
 | `method_not_allowed` | 405 | The client did not use POST. | Use a client that supports Streamable HTTP. |
 
-If a tool you expect is missing, your access may not include it, or the current data release may not carry its data. With organisation access, ask the assistant to call `usage`: it lists your products and your key's data scope. Personal access always has the seven personal tools; see [Which account do I need?](getting-started.md#which-account-do-i-need). An "Unknown tool" protocol error means the client's tool list is stale: reconnect or refresh tools.
+If a tool you expect is missing, your access may not include it, or the current data release may not carry its data. With organisation access, ask the assistant to call `usage`: it lists your products and your key's data scope. Personal access has up to seven tools: `sector_series` and `soc_state_series` are listed only when the current data release carries their data, and the other five always are. See [Personal email accounts](getting-started.md#personal-email-accounts). An "Unknown tool" protocol error means the client's tool list is stale: reconnect or refresh tools.
 
 ## Access and licence
 

@@ -89,7 +89,7 @@ More clients and details: [Getting started](docs/getting-started.md).
 | "What does a registered nurse earn in Ohio compared with the national benchmark?" | `peer_pay` |
 | "Which skills come up most in Data Scientist job postings?" | `skills_by_title` |
 
-The first five also work with free personal access. The rest need an organisation API key, and the pay question needs paid credits. Every answer names its source, Canaria (decanaria.com), with the data release and the date the data runs through.
+The first five also work with free personal access (the sector and occupation series when the current data release carries their data). The rest need an organisation API key, and the pay question needs paid credits. Every answer names its source, Canaria (decanaria.com), with the data release and the date the data runs through.
 
 ## Plans
 

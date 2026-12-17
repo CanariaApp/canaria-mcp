@@ -59,9 +59,9 @@ A call that may cost more than 2,000 credits is refused with `confirmation_requi
 ## Seeing your credits
 
 - Every answer states `creditsUsed` (0 when free) and, where known, `creditsRemaining`.
-- `usage` shows plan credits used and left, prepaid (wallet) credits, and any spending limits.
-- `estimate` gives the approximate size and cost of a read before you run it.
-- `help` with `topic=pricing` explains prices before you pay.
+- `usage` shows plan credits used and left, prepaid (wallet) credits, and any spending limits. For personal access it shows the monthly allowance used and left.
+- `estimate` gives the approximate size and cost of a read before you run it (organisation access).
+- `help` with `topic=pricing` explains prices before you pay (organisation access).
 
 ## Limits
 

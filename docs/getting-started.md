@@ -40,7 +40,7 @@ What you get:
 - 1,000 credits a month, reset at the start of each UTC calendar month.
 - Exact counts are free, up to 200 a day (UTC).
 - Grouped counts and hiring series cost credits at the standard tool prices.
-- These tools: `count`, `aggregate`, `company_hiring_series`, `sector_series`, `soc_state_series`, `compare_companies` and `usage`.
+- Up to seven tools: `count`, `aggregate`, `company_hiring_series`, `compare_companies` and `usage`, plus `sector_series` and `soc_state_series` when the current data release carries their data.
 - Grouped counts can use country, state, occupation (SOC) and industry sector dimensions for jobs, companies and places.
 
 One allowance per person. It does not include individual records, file exports or the REST API. For those, use an organisation API key, which needs a verified work email on the Free plan or a paid plan. See [plans](https://decanaria.com/api/pricing).
@@ -171,7 +171,7 @@ See the [Claude API MCP connector reference](https://platform.claude.com/docs/en
 
 ## After you connect
 
-Ask your assistant to call `usage` first. It shows your credits for the month. With organisation access it also lists your products and your key's data scope; personal access has the seven tools listed [above](#personal-email-accounts). Then ask a question. Good first questions:
+Ask your assistant to call `usage` first. It shows your credits for the month. With organisation access it also lists your products and your key's data scope; personal access has the tools listed [above](#personal-email-accounts), up to seven. Then ask a question. Good first questions:
 
 - "How has Home Depot's monthly hiring in the US changed over the past year?"
 - "How many software developer job postings are there in each state?"
@@ -184,6 +184,6 @@ If a tool you expect is missing, your access may not include it, or the current 
 - Every answer states its own cost: `creditsUsed` (0 when free) and, where known, `creditsRemaining`.
 - `usage` shows your credits for the month. For organisations it splits plan credits and prepaid (wallet) credits. For personal access it shows the monthly allowance used and left.
 - A call that may cost more than 2,000 credits is refused with `confirmation_required` until you confirm it. The refusal charges nothing.
-- Free tools (`describe`, `resolve`, `estimate`, `usage`, `help` and most counts) never use credits.
+- Free tools (`describe`, `resolve`, `estimate`, `usage`, `help` and most counts) never use credits. Personal access has two of them: `usage`, and `count` up to 200 times a day.
 
 More in [Credits and limits](credits-and-limits.md).

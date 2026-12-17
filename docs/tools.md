@@ -647,7 +647,8 @@ Example question: "Run this large company comparison in the background and tell 
 ## Personal aggregate access
 
 A verified personal email gets these tools, with their own descriptions, arguments and
-prices. Credits come from the personal monthly allowance. See
+prices. The series by sector and by occupation and state are listed only when the current
+release carries their data. Credits come from the personal monthly allowance. See
 [Getting started](getting-started.md#personal-email-accounts).
 
 ### `count`

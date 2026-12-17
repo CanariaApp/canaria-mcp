@@ -45,7 +45,7 @@ BANNED = ("\u2014",)  # em dash
 #: generated page. The server's text is customer facing, but a schema description or a model
 #: title can still carry a module or class name. Only generic code shapes are listed here.
 CODE_IDENTIFIER = re.compile(
-    r"\b[a-z]+(_[a-z]+)+\.[A-Z][A-Za-z]+\b|\bapp\.[a-z_]+\.|(?<!gen_tools)\.py\b|\(#\d+\)"
+    r"\b[a-z]+(_[a-z]+)+\.[A-Z][A-Za-z]+\b|\bapp\.(?!decanaria\.)[a-z_]+\.|(?<!gen_tools)\.py\b|\(#\d+\)"
 )
 #: The per-minute allowance the server states for the dump's connection, if it states one.
 UNITS = re.compile(r"this plan gives each key (\d[\d,]*) units a minute")
@@ -142,10 +142,9 @@ def allowed(schema: dict) -> str:
                 texts.append(text)
         if len(texts) > 1 or (len(texts) == 1 and sum(1 for _, t in options if t) < len(options)):
             texts = [f"{kind}: {text}" for kind, text in options if text]
-        parts = texts
-        if "default" in schema:
-            parts.append(f"default {code(literal(schema['default']))}")
-        return "; ".join(parts)
+        # Then whatever the parent states itself: its default, and any limit set beside anyOf.
+        own = allowed({key: value for key, value in schema.items() if key != "anyOf"})
+        return "; ".join(texts + ([own] if own else []))
     parts = []
     values = enum_of(schema)
     if values is not None:
@@ -175,6 +174,8 @@ def allowed(schema: dict) -> str:
         parts.append(f"each {lo} to {hi} characters")
     elif hi is not None:
         parts.append(f"each at most {hi} characters")
+    elif lo is not None:
+        parts.append(f"each at least {lo} characters")
     return "; ".join(parts)
 
 
@@ -306,7 +307,8 @@ def render(org: list[dict], personal: list[dict], examples: dict[str, str], sour
             "## Personal aggregate access",
             "",
             "A verified personal email gets these tools, with their own descriptions, arguments and",
-            "prices. Credits come from the personal monthly allowance. See",
+            "prices. The series by sector and by occupation and state are listed only when the current",
+            "release carries their data. Credits come from the personal monthly allowance. See",
             "[Getting started](getting-started.md#personal-email-accounts).",
             "",
         ]

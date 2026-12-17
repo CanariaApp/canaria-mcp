@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+#: Only text files are read: a compiled cache or a desktop metadata file left on disk is skipped.
+TEXT_SUFFIXES = {".md", ".py", ".json", ".yml", ".yaml", ".txt"}
 DASHES = {"\u2014": "em dash", "\u2013": "en dash"}
 CODE_IDENTIFIER = re.compile(r"\b[a-z]+(_[a-z]+)+\.[A-Z][A-Za-z]+\b")
 
@@ -22,7 +24,7 @@ CODE_IDENTIFIER = re.compile(r"\b[a-z]+(_[a-z]+)+\.[A-Z][A-Za-z]+\b")
 def files() -> list[Path]:
     out = [p for p in ROOT.glob("*.md")]
     for folder, pattern in (("docs", "*.md"), ("scripts", "**/*"), (".github", "**/*")):
-        out += [p for p in (ROOT / folder).glob(pattern) if p.is_file()]
+        out += [p for p in (ROOT / folder).glob(pattern) if p.is_file() and p.suffix in TEXT_SUFFIXES]
     return sorted(set(out))
 
 
