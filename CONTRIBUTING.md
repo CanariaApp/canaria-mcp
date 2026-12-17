@@ -39,6 +39,6 @@ To run the style checks (dashes, code identifiers) over every public file:
 python3 scripts/check_docs.py
 ```
 
-Both checks run on every pull request (`.github/workflows/docs.yml`).
+Run both checks before you open a pull request.
 
 The tool list differs by access: each connection sees only the tools, datasets and fields its licence includes. Generate the docs from a dump made with full access, so every tool appears. Plan-dependent text in the dump (for example the per-minute units in `usage`) is the dump's own; the page's introduction quotes the figure from the dump, so nothing needs editing by hand.
