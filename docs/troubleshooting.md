@@ -61,7 +61,7 @@ If a tool you expect is missing, your access may not include it, or the current 
 |---|---|---|
 | `confirmation_required` | The call may cost more than 2,000 credits. The refusal states the most it can cost. | Review the bound, then repeat with `confirm=true`. |
 | `insufficient_credits` | Not enough usable credits. It may say how many are `needed`. | Add credits or a plan, or make the read smaller. |
-| `free_allowance_none` | No free credits are available, often because a colleague's organisation already holds your email domain's allowance. | Ask to join that organisation, or choose a plan. |
+| `free_allowance_none` | This organisation gets no free credits. Up to 20 organisations per company email domain get them; yours is the 21st or later, or it was signed up with a personal email address, which never gets organisation free credits. | Ask to join your domain's first organisation, or choose a plan. |
 | `free_allowance_paused` | The free allowance is paused. | Follow the hint. Top-ups and plans still work. |
 | `spend_limit_reached` | A monthly spending limit on the key or organisation was reached. | Raise the limit in the app, or wait for next month. |
 | `new_account_daily_limit` | A new account's daily spending limit was reached. | Wait for the reset in the hint, or ask support to lift it. |

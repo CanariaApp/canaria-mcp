@@ -10,6 +10,8 @@
 | Team | $249 a month | 175,000 a month |
 | Growth | $499 a month | 375,000 a month |
 
+Up to 20 organisations per company email domain each get the Free credits; later organisations on that domain, and organisations signed up with a personal email address, get none. See [Getting started](getting-started.md#work-email-accounts).
+
 A full year paid up front gets 15% off. The REST API and MCP share one credit balance and the same prices. Current plans: [decanaria.com/api/pricing](https://decanaria.com/api/pricing).
 
 Personal aggregate access (a verified personal email, through Claude or ChatGPT) has its own allowance: 1,000 credits a month, plus up to 200 free exact counts a day. See [Getting started](getting-started.md#personal-email-accounts).
