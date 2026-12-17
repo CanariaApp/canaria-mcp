@@ -1,0 +1,20 @@
+name: Question
+description: Ask how to connect, what a tool does or what the data covers.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [docs](https://github.com/CanariaApp/canaria-mcp/tree/main/docs) first.
+        Do not paste API keys, access tokens or private data. For account or billing questions, email support@decanaria.com.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: Claude, ChatGPT, Cursor, VS Code, Claude Code or another MCP client.
