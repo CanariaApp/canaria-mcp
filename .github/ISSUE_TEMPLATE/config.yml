@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://decanaria.com/.well-known/security.txt
+    about: Please email security problems to security@decanaria.com, not in a public issue.
+  - name: Account and billing
+    url: https://decanaria.com/contact
+    about: Questions about your account, credits or plan. You can also email support@decanaria.com.
