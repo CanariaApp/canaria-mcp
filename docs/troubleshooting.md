@@ -39,6 +39,10 @@ A refusal charges nothing. Because tool refusals arrive inside an HTTP 200 respo
 
 If a tool you expect is missing, your access may not include it, or the current data release may not carry its data. With organisation access, ask the assistant to call `usage`: it lists your products and your key's data scope. Personal access has up to seven tools: `sector_series` and `soc_state_series` are listed only when the current data release carries their data, and the other five always are. See [Personal email accounts](getting-started.md#personal-email-accounts). With organisation access, an "Unknown tool" protocol error means the client's tool list is stale: reconnect or refresh tools. With personal access, a call to a tool that is not in the personal list (a series tool included, when the current release does not carry its data) returns `free_mail_aggregates_only` as a tool result instead: refresh tools and use one that is listed.
 
+## Auto-connect errors
+
+Claude Team and Enterprise administrators who set up auto-connect may see `invalid_grant`, `access_denied`, `invalid_target`, `temporarily_unavailable`, `issuer_in_use` or `invalid_request` in Claude's **Test connection** or during setup. Each cause and its fix is in [Auto-connect: Troubleshooting](auto-connect.md#troubleshooting).
+
 ## Access and licence
 
 | Code | What it means | What to do |

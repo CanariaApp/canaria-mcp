@@ -67,7 +67,7 @@ Every other OAuth client, including Claude Code, Cursor, VS Code and any other M
 
 Once connected, Canaria works in Claude on the web, desktop and mobile. You can disconnect it in Claude at any time.
 
-On Claude Team and Enterprise, administrators can connect every member without a sign-in screen: see [Auto-connect](auto-connect.md).
+On Claude Team and Enterprise, administrators can connect members who also belong to your Canaria organisation, without a sign-in screen: see [Auto-connect](auto-connect.md).
 
 Claude's own guide: [custom connectors with remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 
