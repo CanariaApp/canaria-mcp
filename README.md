@@ -98,6 +98,7 @@ Free with a work email (1,000 credits a month), Lite $49, Starter $149, Team $24
 ## Documentation
 
 - [Getting started](docs/getting-started.md): step by step for each client, sign-in, personal and work email accounts
+- [Auto-connect for Claude Team and Enterprise](docs/auto-connect.md): connect your Claude organisation's members without a sign-in screen (for administrators)
 - [Tool reference](docs/tools.md): every tool, its arguments and its credit cost
 - [Credits and limits](docs/credits-and-limits.md): credits, plans, rate limits and the free allowance
 - [Troubleshooting](docs/troubleshooting.md): every error code and what to do about it
