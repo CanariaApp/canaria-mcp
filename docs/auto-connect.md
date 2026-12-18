@@ -66,8 +66,7 @@ Use Option B when two people share the work, or when one Canaria organisation se
 3. Under **Identity source**, choose **Claude-issued**.
 4. Copy the **Issuer URL** Claude shows, exactly as shown. It looks like `https://identity.anthropic.com/issuers/<id>`.
 5. Leave **Tenant ID** empty. Canaria does not use one.
-6. Save the setup.
-7. Send the Issuer URL to the Canaria owner.
+6. Send the Issuer URL to the Canaria owner. Do not run **Test connection** yet: it can only pass once Canaria trusts the issuer (step 2).
 
 ### 2. Canaria owner: trust the issuer in Canaria
 
@@ -106,8 +105,8 @@ Claude's **Test connection** shows the step that failed and the reason Canaria g
 | Error | Cause | What to do |
 |---|---|---|
 | `invalid_grant` | The issuer is not trusted by a Canaria organisation, or auto-connect is off for it. | A Canaria owner checks, in organisation settings on the Auto-connect card, that the Issuer URL matches the one Claude shows exactly and that auto-connect is on. If your Canaria organisation serves only this Claude organisation, you can run Option A again instead. Option A replaces all trusted issuers, so do not use it when the organisation trusts issuers for other Claude organisations. |
-| `access_denied` | No member of the Canaria organisation has this email address. | Invite you or the member to the Canaria organisation with the same email address as the Claude account. |
-| `access_denied` | The email address of you or the member is not verified with Canaria. | Confirm the address from the Canaria sign-up email, or sign in to Canaria with Google or GitHub using that same address. Then test again. |
+| `access_denied` | No member of the Canaria organisation has this email address. | Invite the person being checked (you, if you ran the test) to the Canaria organisation with the same email address as their Claude account. |
+| `access_denied` | The email address of the person being checked is not verified with Canaria. | Confirm the address from the Canaria sign-up email, or sign in to Canaria with Google or GitHub using that same address. Then test again. |
 | `access_denied` | The Canaria account of you or the member is restricted by Canaria support. | Contact [support@decanaria.com](mailto:support@decanaria.com). |
 | `access_denied` | The organisation has no auto-connect API key, or the key cannot be used (for example it was deactivated or rotated). | A Canaria owner chooses a working key in organisation settings on the Auto-connect card. |
 | `invalid_target` | The resource Claude asked for is not Canaria's MCP server. | Check that the connector's URL is `https://api.decanaria.com/mcp`. |
@@ -118,7 +117,7 @@ Claude's **Test connection** shows the step that failed and the reason Canaria g
 | Error | Cause | What to do |
 |---|---|---|
 | `access_denied` | The person who approved is not an owner of the Canaria organisation. | Ask a Canaria owner to make you an owner, or use Option B together with a Canaria owner. |
-| `issuer_in_use` | Another Canaria organisation has already registered this Claude issuer. | If you own the other Canaria organisation, remove the issuer from its Auto-connect card first, then run the setup again. Otherwise contact [support@decanaria.com](mailto:support@decanaria.com). Support confirms the Claude organisation is yours and releases the issuer. |
+| `issuer_in_use` | Another Canaria organisation has already registered this Claude issuer. | If you own the other Canaria organisation, remove the issuer from its Auto-connect card in organisation settings first (this releases it at once and ends that organisation's auto-connect connections for it), then run the setup again. Otherwise contact [support@decanaria.com](mailto:support@decanaria.com). Support confirms the Claude organisation is yours and releases the issuer. |
 | `invalid_request` | The issuer is not a Claude issuer URL. | Choose **Claude-issued** as the identity source and run the setup again. |
 
 Adding an issuer in the Canaria app (Option B) can also be refused because another Canaria organisation holds it (`issuer_in_use`, handled as above) or because the organisation already trusts five issuers (remove one from the Auto-connect card first).
